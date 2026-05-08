@@ -1972,4 +1972,28 @@
   dispatch: ScriptConditions.cpp:2867
   gotchas: []
   notes: ""
+
+- name: PLAYER_IS_TACTICAL_AI
+  id: 109
+  internal_name: PLAYER_IS_TACTICAL_AI
+  ui_name: "Player_/ Player is a Tactical AI (lobby slot SLOT_TACTICAL_AI)."
+  untested_label: false
+  obsolete: false
+  params:
+    - SIDE
+  behavior: |
+    Resolves the SIDE param to a Player and returns Player::isTacticalAIPlayer(). True only
+    when the player's lobby slot was SLOT_TACTICAL_AI; false for human, classic Brutal AI,
+    Easy/Medium AI, or any other slot type. A Tactical AI player additionally has
+    DIFFICULTY_HARD set, so any script gated on diff=H also runs for them - use this
+    condition to differentiate Tactical-AI behaviour from regular Brutal AI behaviour.
+  source: ScriptConditions.cpp:1631  # evaluatePlayerIsTacticalAI
+  dispatch: ScriptConditions.cpp:2870
+  gotchas:
+    - "Fork-only: added by GeneralsZulu, not present in vanilla EA Generals/ZH source."
+    - "Tactical AI players also satisfy diff=H gating, so existing Hard scripts run unchanged."
+  notes: |
+    Use with <This Player> to gate a team's production-condition or on-create script to
+    Tactical-AI-only behaviour. Use with <This Player's Enemy> to react when fighting a
+    Tactical AI.
 ```

@@ -135,6 +135,7 @@ COND_BUCKETS: list[tuple[str, str]] = [
     ("Player units / structures", r"^(PLAYER_HAS_OBJECT|PLAYER_HAS_COMPARISON|PLAYER_HAS_N|PLAYER_LOST_OBJECT|BUILT_BY_PLAYER|PLAYER_BUILT_|PLAYER_ALL_DESTROYED|PLAYER_DESTROYED|PLAYER_HAS_LOST|PLAYER_HAS_UNITS|PLAYER_ALL_BUILDFACILITIES|BUILDING_ENTERED_BY_PLAYER)"),
     ("Player science / upgrades", r"^(PLAYER_ACQUIRED_SCIENCE|PLAYER_BUILT_UPGRADE|PLAYER_HAS_SCIENCEPURCHASEPOINTS|PLAYER_CAN_PURCHASE_SCIENCE|PLAYER_SCIENCE_AVAILABILITY|PLAYER_HAS_UPGRADE)"),
     ("Player special powers", r"^(PLAYER_TRIGGERED_SPECIAL_POWER|PLAYER_COMPLETED_SPECIAL_POWER|PLAYER_MIDWAY_SPECIAL_POWER|PLAYER_PRECLICKED|PLAYER_SPECIAL_POWER|PLAYER_HAS_PURCHASED)"),
+    ("Player identity / mode", r"^PLAYER_IS_"),
     ("Skirmish-specific", r"^SKIRMISH_"),
     ("Team unit / state", r"^(TEAM_HAS_UNITS|TEAM_DESTROYED|TEAM_SOME_HAVE_OBJECT|TEAM_STATE_IS|TEAM_ALL_HAVE|TEAM_ALL_HAS_OBJECT_STATUS|TEAM_OWNED_BY_PLAYER|TEAM_CREATED|TEAM_DISCOVERED|TEAM_REACHED_WAYPOINTS_END|TEAM_COMPLETED_SEQUENTIAL_EXECUTION|TEAM_ATTACKED_BY)"),
     ("Team location", r"^TEAM_(INSIDE_AREA|OUTSIDE_AREA|ENTERED_AREA|EXITED_AREA)"),
@@ -534,6 +535,27 @@ Vanilla wave teams use a separate one-shot script that fires `SET_TIMER`, then p
 conditions like `_CHINA_4TH_WAVE_H` use `TIMER_EXPIRED` against that timer name. Difficulty
 gating is via the script's `m_easy`/`m_normal`/`m_hard` flags rather than per-condition
 checks.
+
+### Pattern: gate behaviour to Tactical AI only (fork-only)
+
+The GeneralsZulu fork adds `PLAYER_IS_TACTICAL_AI(SIDE)`. A Tactical AI player runs at
+DIFFICULTY_HARD, so it inherits every `diff=H` script automatically. To branch *only* for
+Tactical AI without affecting classic Brutal AI, AND a `PLAYER_IS_TACTICAL_AI(<This Player>)`
+into the script's existing OrCondition:
+
+```
+OrCondition (any-of):
+  AND-of:                                              # only true when BOTH match
+    PLAYER_IS_TACTICAL_AI(<This Player>)
+    SKIRMISH_PLAYER_FACTION(<This Player's Enemy>, "China")
+```
+
+Useful for opt-in features that a player queueing against a regular Brutal AI shouldn't see.
+
+> **Fork-only conditions:** the Go-side helper file `engine_consts.go` lists numeric ids for
+> conditions and actions that aren't in vanilla. The engine rebinds by NameKey on load, so
+> writing `int=0` + the right `internal_name` works for any primitive that exists in the
+> running engine, fork-or-not.
 
 """
 

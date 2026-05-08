@@ -251,6 +251,27 @@ conditions like `_CHINA_4TH_WAVE_H` use `TIMER_EXPIRED` against that timer name.
 gating is via the script's `m_easy`/`m_normal`/`m_hard` flags rather than per-condition
 checks.
 
+### Pattern: gate behaviour to Tactical AI only (fork-only)
+
+The GeneralsZulu fork adds `PLAYER_IS_TACTICAL_AI(SIDE)`. A Tactical AI player runs at
+DIFFICULTY_HARD, so it inherits every `diff=H` script automatically. To branch *only* for
+Tactical AI without affecting classic Brutal AI, AND a `PLAYER_IS_TACTICAL_AI(<This Player>)`
+into the script's existing OrCondition:
+
+```
+OrCondition (any-of):
+  AND-of:                                              # only true when BOTH match
+    PLAYER_IS_TACTICAL_AI(<This Player>)
+    SKIRMISH_PLAYER_FACTION(<This Player's Enemy>, "China")
+```
+
+Useful for opt-in features that a player queueing against a regular Brutal AI shouldn't see.
+
+> **Fork-only conditions:** the Go-side helper file `engine_consts.go` lists numeric ids for
+> conditions and actions that aren't in vanilla. The engine rebinds by NameKey on load, so
+> writing `int=0` + the right `internal_name` works for any primitive that exists in the
+> running engine, fork-or-not.
+
 
 ## SCB chunk types
 
@@ -1850,6 +1871,23 @@ returns TheScriptEngine->isSpecialPowerTriggered(playerIndex, name, true, source
 - Latch is consumed on read.
 
 _impl: `ScriptConditions.cpp:1463` · dispatch: `ScriptConditions.cpp:2851`_
+
+### Player identity / mode
+
+#### `PLAYER_IS_TACTICAL_AI` `(SIDE)` _id 109_
+
+Resolves the SIDE param to a Player and returns Player::isTacticalAIPlayer(). True only
+when the player's lobby slot was SLOT_TACTICAL_AI; false for human, classic Brutal AI,
+Easy/Medium AI, or any other slot type. A Tactical AI player additionally has
+DIFFICULTY_HARD set, so any script gated on diff=H also runs for them - use this
+condition to differentiate Tactical-AI behaviour from regular Brutal AI behaviour.
+
+
+**Gotchas:**
+- Fork-only: added by GeneralsZulu, not present in vanilla EA Generals/ZH source.
+- Tactical AI players also satisfy diff=H gating, so existing Hard scripts run unchanged.
+
+_impl: `ScriptConditions.cpp:1631` · dispatch: `ScriptConditions.cpp:2870`_
 
 ### Skirmish-specific
 
